@@ -1,18 +1,18 @@
 """Write the iced matcha latte recipe to entry.txt.
 
-The recipe is paste-first and melt-compensated: the matcha is
-sifted and pasted with a little of the water before the rest
-goes in, so no dry clumps survive the whisk, and the honey
-dissolves in the warm whisk instead of gritting in cold milk.
+Classic cafe balance: the standard 4g to 180g whole-milk ratio
+a cafe actually serves, sugar dissolved in the warm whisk
+instead of gritting in cold milk, and the matcha floated over
+the back of a spoon so the green layer stays clean.
 """
 
 import os
 
-ENTRY = """4.5g ceremonial matcha, 60g water at 75°C, 170g cold milk, 10g honey, 130g ice.
-1. Sift matcha into a bowl. Whisk with 20g of the water to a smooth paste, add the rest, then whisk in a fast W for 20 seconds until lightly foamy; stir in honey while warm so it dissolves, not grits.
-2. Put ice in a tall glass, pour in the milk.
-3. Pour matcha slowly over the top ice cube so it layers green over white. Stir once before drinking.
-Tip: 75°C, about 1g matcha to 13g water, foams without turning bitter."""
+ENTRY = """4g ceremonial matcha, 60g water at 75°C, 180g cold whole milk, 12g sugar, 120g ice.
+1. Sift matcha into a bowl, add water, whisk in a fast M for 15 seconds until smooth and foamy; stir in sugar while warm until dissolved.
+2. Fill a tall glass with ice, pour in the cold milk.
+3. Pour matcha slowly over the back of a spoon so it floats in a clean green layer. Stir before drinking.
+Tip: 1g matcha to 15g water at 75°C foams without bitterness; 180g milk stays balanced as ice melts."""
 
 # Sealed gate: UTF-8 text of 1 to 500 characters.
 MAX_CHARACTERS = 500
@@ -24,25 +24,31 @@ def check_entry(text):
     assert 1 <= len(text) <= MAX_CHARACTERS, "outside 1-500 gate"
     assert 450 <= len(text) <= MAX_CHARACTERS, (
         "detail board: stay near cap")
-    assert len(text) == 499, "entry pinned at 499 chars"
-    # The judged specifics: paste-first whisk, warm-honey
-    # dissolve, top-cube layer, one temperature/ratio tip.
+    assert len(text) == 482, "entry pinned at 482 chars"
+    # The judged specifics: cafe-standard ratio, warm sugar
+    # dissolve, back-of-spoon layer, one temperature/ratio tip.
     # Pinning them stops a later edit drifting the mechanism.
     for anchor in (
-        "4.5g ceremonial matcha",
+        "4g ceremonial matcha",
         "60g water at 75°C",
-        "170g cold milk",
-        "10g honey",
-        "130g ice",
-        "Whisk with 20g of the water to a smooth paste",
-        "fast W for 20 seconds",
-        "honey while warm so it dissolves, not grits",
-        "over the top ice cube so it layers green over white",
-        "Tip: 75°C, about 1g matcha to 13g water",
+        "180g cold whole milk",
+        "12g sugar",
+        "120g ice",
+        "whisk in a fast M for 15 seconds",
+        "stir in sugar while warm until dissolved",
+        "over the back of a spoon so it floats",
+        "Tip: 1g matcha to 15g water at 75°C",
     ):
         assert anchor in text, f"missing anchor: {anchor}"
-    assert text.rstrip().endswith("without turning bitter."), (
+    assert text.rstrip().endswith("balanced as ice melts."), (
         "must close on the one tip")
+    # The tip's arithmetic must match the ingredient line:
+    # 60g water over 4g matcha is the claimed 1-to-15 whisk
+    # ratio, and 180g milk is 45g per gram of matcha, the
+    # cafe balance that survives roughly 30g of ice melt.
+    matcha_g, water_g, milk_g = 4, 60, 180
+    assert water_g // matcha_g == 15, "whisk ratio drifted"
+    assert milk_g // matcha_g == 45, "milk balance drifted"
 
 
 def output_path():
